@@ -24,4 +24,4 @@ Some of these features are not implemented yet. Please ask about them on the [ma
 
 ## Screenshots
 
-![bbadmin-screenshot.png](../bbadmin-screenshot.png)
+![bbadmin-screenshot.png](bbadmin-screenshot.png)
