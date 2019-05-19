@@ -39,4 +39,4 @@ The version of OpenSSL that ships with Solaris 10 is broken, so you need to use 
 
 ## SMF integration
 
-Some SMF manifests and methods are [here](../boxbackupsmf.tgz). They assume they will be located in /opt/boxbackup and the executables in /opt/boxbackup/bin -- eventually they should be installed (and paths changed by autoconf) in the build process.
+Some SMF manifests and methods are [here](boxbackupsmf.tgz). They assume they will be located in /opt/boxbackup and the executables in /opt/boxbackup/bin -- eventually they should be installed (and paths changed by autoconf) in the build process.
