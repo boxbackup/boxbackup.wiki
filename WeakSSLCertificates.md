@@ -65,17 +65,17 @@ In order to support (2) and (4-6), we will add a new configuration option, `SSLS
 * 0: keep the default security level for this system, which may be 1, 2 or even higher (supports (6) above);
 * -1 (default): same as 1, but warn the user (default when [SecurityLevel](SecurityLevel) not explicitly set, for now, supports (2) and (3) above).
 
-The new `SSLSecurityLevel` option is only available in Box Backup from 2019-05-19 (039c4a1277a9ace937f32fef77fd10721d801dcf). It is only functional when compiled with OpenSSL 1.1 or higher. Older versions will accept the option but give a warning on startup if it is not set to the default value (-1).
+The new `SSLSecurityLevel` option is only available in Box Backup from [2019-05-19](https://github.com/boxbackup/boxbackup/commit/039c4a1277a9ace937f32fef77fd10721d801dcf). It is only functional when compiled with OpenSSL 1.1 or higher. Older versions will accept the option but give a warning on startup if it is not set to the default value (-1).
 
-Therefore, the second workaround is to upgrade to Box Backup 2019-05-19 (039c4a1277a9ace937f32fef77fd10721d801dcf) or later, which automatically reduces the security level, allowing it to load the old certificates, and connect to clients and servers using old certificates.
+Therefore, the second workaround is to upgrade to Box Backup [2019-05-19](https://github.com/boxbackup/boxbackup/commit/039c4a1277a9ace937f32fef77fd10721d801dcf) or later, which automatically reduces the security level, allowing it to load the old certificates, and connect to clients and servers using old certificates.
 
 ## Replacing certificates
 
-This is the correct solution. It also requires upgrading (at least the CA) to Box Backup 2019-05-19 (039c4a1277a9ace937f32fef77fd10721d801dcf) or later. After that, follow the [Certificates and Account Management](CertificatesAndAccountsManagement) instructions to create a new CA, and new certificates for the server(s) and client(s). 
+This is the correct solution. It also requires upgrading (at least the CA) to Box Backup [2019-05-19](https://github.com/boxbackup/boxbackup/commit/039c4a1277a9ace937f32fef77fd10721d801dcf) or later. After that, follow the [Certificates and Account Management](CertificatesAndAccountsManagement) instructions to create a new CA, and new certificates for the server(s) and client(s). 
 
 If you control all the clients, then you can generate new certificates and keys for them all on the CA. The new certificates will work with older versions, and will allow them to start (if they are running OpenSSL 1.1.1) and to connect to any servers running OpenSSL 1.1.1. In this case, you don't need to upgrade them all, only the CA.
 
-We recommend that after upgrading a client or server to Box Backup 2019-05-19 (039c4a1277a9ace937f32fef77fd10721d801dcf) or later and installing its new certificates, you set its SSLSecurityLevel to 2, which enforces the new higher security level in communications with other clients and servers.
+We recommend that after upgrading a client or server to Box Backup [2019-05-19](https://github.com/boxbackup/boxbackup/commit/039c4a1277a9ace937f32fef77fd10721d801dcf) or later and installing its new certificates, you set its SSLSecurityLevel to 2, which enforces the new higher security level in communications with other clients and servers.
 
 ## Replacing private keys
 
