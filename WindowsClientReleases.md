@@ -4,7 +4,7 @@ Please download the latest Windows client package [here](https://github.com/boxb
 
 For each new release, a number of packages are built. You probably want a master branch, 64-bit, release build, NSIS installer unless you know otherwise. The full list of package types is:
 
-|                         Filename                         | Platform | Architecture | Debugging | Package Format |
+|                Filename (example)                        | Platform | Architecture | Debugging | Package Format |
 | :------------------------------------------------------: | :------: | :----------: | :-------: | :------------: |
 |  BoxBackup-0.12.master.171121.f5995dd_Win_x64_Debug.exe  | Windows  |    64-bit    |   Debug   | NSIS Installer |
 |  BoxBackup-0.12.master.171121.f5995dd_Win_x64_Debug.zip  | Windows  |    64-bit    |   Debug   |    ZIP file    |
