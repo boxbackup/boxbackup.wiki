@@ -5,7 +5,7 @@
   * [Comparison With Other Systems](BoxComparison)
   * [Endorsements](Endorsements)
   * _Installation_
-    * [Installation](Installation])
+    * [Installation](Installation)
     * [Server Configuration](ConfiguringAServer)
     * [Client Configuration](ConfiguringAClient)
     * [Upgrading to 0.11](011)
