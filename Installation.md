@@ -95,11 +95,11 @@ Instructions on building your own Redhat packages (RPMs), also applicable to Fed
 
 To install the Windows client, please follow these steps:
 
- * Read the [known issues with the Windows client](KnownBugsWin32)
- * Download the [WindowsClientReleases latest pre-compiled client]
- * Follow the [CompilationOnWindows#Installation installation instructions]
+ * Read the [known issues with the Windows client](https://github.com/boxbackup/boxbackup/issues?q=is%3Aissue+is%3Aopen+label%3Awindows)
+ * Download the [latest pre-compiled client](WindowsClientReleases)
+ * Follow the [Windows installation instructions](CompilationOnWindows#installation)
 
-If you have a deep desire to build your own binaries from source, it is possible, but if it doesn't work then we may not be able to help you much. The source code can be downloaded and compiled by following [CompilationOnWindows these instructions].
+If you have a deep desire to build your own binaries from source, it is possible, but if it doesn't work then we may not be able to help you much. The source code can be downloaded and compiled by following the [Windows build instructions](CompilationOnWindows).
 
 ### FreeBSD
 
