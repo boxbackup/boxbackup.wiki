@@ -69,6 +69,10 @@ The new `SSLSecurityLevel` option is only available in Box Backup from [2019-05-
 
 Therefore, the second workaround is to upgrade to Box Backup [2019-05-19](https://github.com/boxbackup/boxbackup/commit/039c4a1277a9ace937f32fef77fd10721d801dcf) or later, which automatically reduces the security level, allowing it to load the old certificates, and connect to clients and servers using old certificates.
 
+## Workaround 3
+
+Unfortunately, the [changes required to implement Workaround 2](https://salsa.debian.org/debian/boxbackup/commit/6017757bc079f4446aa77bc5c0855c52741280f4?w=1) were quite large and could not be reviewed in time for Debian 10's release date. This would have meant that Box Backup was not available at all in Debian 10. Therefore, as a workaround, we have produced a minimal patch which simply reduces the security level for Box Backup to 1 (the previous default), but ensures that all newly generated certificates meet the new security requirements. This version will hopefully be replaced by an upgrade that supports the SSLSecurityLevel configuration option in debian-backports as soon as possible.
+
 ## Replacing certificates
 
 This is the correct solution. It also requires upgrading (at least the CA) to Box Backup [2019-05-19](https://github.com/boxbackup/boxbackup/commit/039c4a1277a9ace937f32fef77fd10721d801dcf) or later. After that, follow the [Certificates and Account Management](CertificatesAndAccountsManagement) instructions to create a new CA, and new certificates for the server(s) and client(s). 
