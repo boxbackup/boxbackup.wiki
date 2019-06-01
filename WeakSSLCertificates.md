@@ -28,7 +28,7 @@ This has [caused problems](https://wiki.debian.org/ContinuousIntegration/Triagin
 
 Clients and servers with OpenSSL 1.1.1 installed will refuse to load old (weak) certificates, and to connect to servers (clients) with old (weak) certificates.
 
-The most correct solution is to replace all certificates. Two workarounds are available (for now) if this is too difficult, but you cannot delay it forever and expect to remain secure.
+The most correct solution is to replace all certificates. Three workarounds are available (for now) if this is too difficult, but you cannot delay it forever and expect to remain secure.
 
 ## Workaround 1
 
@@ -71,7 +71,9 @@ Therefore, the second workaround is to upgrade to Box Backup [2019-05-19](https:
 
 ## Workaround 3
 
-Unfortunately, the [changes required to implement Workaround 2](https://salsa.debian.org/debian/boxbackup/commit/6017757bc079f4446aa77bc5c0855c52741280f4?w=1) were quite large and could not be reviewed in time for Debian 10's release date. This would have meant that Box Backup was not available at all in Debian 10. Therefore, as a workaround, we have produced a minimal patch which simply reduces the security level for Box Backup to 1 (the previous default), but ensures that all newly generated certificates meet the new security requirements. This version will hopefully be replaced by an upgrade that supports the SSLSecurityLevel configuration option in debian-backports as soon as possible.
+Unfortunately, the [changes required to implement Workaround 2](https://salsa.debian.org/debian/boxbackup/commit/6017757bc079f4446aa77bc5c0855c52741280f4?w=1) were quite large and could not be reviewed in time for Debian 10's release date. This would have meant that Box Backup was not available at all in Debian 10. Therefore, as a workaround, we have developed an interim version with minimal changes, which simply reduces the security level for Box Backup to 1 (the previous default), overriding the system default, but ensures that all newly generated certificates meet the new security requirements that will later be imposed.
+
+This interim version will hopefully be replaced by a version from the master branch that supports the SSLSecurityLevel configuration option, which we hope to see in debian-backports as soon as possible, and we recommend that anyone using the interim version upgrade to this master version as soon as possible.
 
 ## Replacing certificates
 
