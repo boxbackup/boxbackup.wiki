@@ -67,6 +67,17 @@ Therefore, if you can upgrade to Box Backup [2019-05-19](https://github.com/boxb
 
 ## Workaround 2
 
+Unfortunately, the [changes required](https://salsa.debian.org/debian/boxbackup/commit/6017757bc079f4446aa77bc5c0855c52741280f4?w=1) to solve the problem fully were quite large, and could not be reviewed in time for Debian 10's release date. This would have meant that Box Backup was not available at all in Debian 10.
+
+Therefore we have developed a warkaround specifically for Debian 10 users, which contains only the minimal changes needed to:
+
+* reduce the security level for Box Backup to 1 (the previous default), overriding the system default;
+* ensure that all newly generated certificates meet the new security requirements that will later be imposed.
+
+This interim version will hopefully be replaced by a version from the master branch that supports the SSLSecurityLevel configuration option, which we hope to see in debian-backports as soon as possible, and we recommend that anyone using the interim version upgrade to this master version as soon as possible.
+
+## Workaround 3
+
 You can work around this change *globally* (and keep using old, weak certificates) by editing `/etc/ssl/openssl.cnf` and finding the following section (at the end of the file):
 
 ```
@@ -76,12 +87,6 @@ CipherString = DEFAULT@SECLEVEL=2
 ```
 
 and changing `SECLEVEL=2` to `SECLEVEL=1`. However you would be going against Debian's recommendations by doing this, and it also affects (reduces the security level of) the whole system, not just Box Backup. The different security levels of OpenSSL are defined [here](https://www.openssl.org/docs/man1.1.1/man3/SSL_CTX_set_security_level.html#DEFAULT-CALLBACK-BEHAVIOUR).
-
-## Workaround 3
-
-Unfortunately, the [changes required](https://salsa.debian.org/debian/boxbackup/commit/6017757bc079f4446aa77bc5c0855c52741280f4?w=1) to solve the problem fully were quite large, and could not be reviewed in time for Debian 10's release date. This would have meant that Box Backup was not available at all in Debian 10. Therefore, as a workaround, we have developed an interim version with minimal changes, which simply reduces the security level for Box Backup to 1 (the previous default), overriding the system default, but ensures that all newly generated certificates meet the new security requirements that will later be imposed.
-
-This interim version will hopefully be replaced by a version from the master branch that supports the SSLSecurityLevel configuration option, which we hope to see in debian-backports as soon as possible, and we recommend that anyone using the interim version upgrade to this master version as soon as possible.
 
 ## Replacing certificates
 
