@@ -69,7 +69,7 @@ Therefore, if you can upgrade to Box Backup [2019-05-19](https://github.com/boxb
 
 Unfortunately, the [changes required](https://salsa.debian.org/debian/boxbackup/commit/6017757bc079f4446aa77bc5c0855c52741280f4?w=1) to solve the problem fully were quite large, and could not be reviewed in time for Debian 10's release date. This would have meant that Box Backup was not available at all in Debian 10.
 
-Therefore we have developed a warkaround specifically for Debian 10 users, which contains only the minimal changes needed to:
+Therefore we have developed a workaround specifically for Debian 10 users, which contains only the minimal changes needed to:
 
 * reduce the security level for Box Backup to 1 (the previous default), overriding the system default;
 * ensure that all newly generated certificates meet the new security requirements that will later be imposed.
