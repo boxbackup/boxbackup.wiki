@@ -19,7 +19,7 @@ Certificates can and sometimes must be changed, for example:
 
 ## Debian and the OpenSSL Security Level
 
-Debian Linux have recently increased the default global security level from 1 to 2 (possibly related to the upgrade to OpenSSL 1.1.1). Level 2 does not accept certificates with 1024-bit keys, and certificates signed with the SHA1 algorithm, considering them to be weak and therefore dangerous. It now requires a minimum of 2048-bit keys and SHA256 signatures. (At the time of writing, this change is only in Debian Unstable, but it will eventually make its way into a stable release.)
+Debian Linux have recently increased their default global security level from 1 to 2 (possibly related to the upgrade to OpenSSL 1.1.1). Level 2 does not accept certificates with 1024-bit keys, and certificates signed with the SHA1 algorithm, considering them to be weak and therefore dangerous. It now requires a minimum of 2048-bit keys and SHA256 signatures. (At the time of writing, this change is only in Debian Unstable, but it will eventually make its way into a stable release.)
 
 This has [caused problems](https://wiki.debian.org/ContinuousIntegration/TriagingTips/openssl-1.1.1) for several applications, including Box Backup ([Debian bug 907135](https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=907135)) and OpenVPN and Unbound ([Debian bug 907049](https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=907049)). The effects on Box Backup are that:
 
