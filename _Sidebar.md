@@ -8,8 +8,8 @@
     * [Installation](Installation)
     * [Server Configuration](ConfiguringAServer)
     * [Client Configuration](ConfiguringAClient)
-    * [Upgrading to 0.11](011)
     * [Weak SSL Certificates](WeakSSLCertificates)
+    * [Experimental S3 Support](S3Support)
   * _Common Tasks_
     * [Restoring Files](RetrievingFiles)
     * [Verify and Restore Whole Backups](VerifyAndRestoreBackups)
