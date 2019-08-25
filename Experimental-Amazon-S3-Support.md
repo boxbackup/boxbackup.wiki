@@ -1,0 +1,9 @@
+# Introduction
+
+One of the limitations of Box Backup has been the requirement to have a special server process (bbstored). This enables the most efficient network protocol, access to parts of files, and efficient diffing and patch uploading. However it does require users to host a server (in the cloud or at a remote location) with a lot of reliable storage (for their backups), or pay someone else to do so for them, and this is expensive and inconvenient.
+
+Therefore we have been working on support for Amazon S3 as a backend for several years, in order to break this dependency. Amazon S3 is not especially cheap storage (although probably cheaper than renting a server with the same capacity and reliability), but much simpler to administer and use. 
+
+This support required a major effort to completely modularise the underlying storage of Box Backup (bbstored), resulting in a new interface, BackupFileSystem. It also required abstracting away the diffing algorithm, since S3 servers cannot apply patches to files for us, so we need to store forward diffs for new files, instead of applying them and storing a reverse diff to recreate the old version. It required redesigning the protocol layer so that the client (bbackupd) could incorporate all the functionality of the server (bbstored) in order to be able to manage the store (on S3) itself. Finally it required a simple but working Amazon S3 simulator in order to properly test all of this functionality, and the ability to run individual tests (with similar or identical test code) on both S3 and bbstored servers.
+
+This work is now nearly complete and nearly ready to merge. This page describes how to use the experimental support, and these instructions will eventually be merged into the bbstored instructions (the rest of the site) to offer both choices in a logical way.
