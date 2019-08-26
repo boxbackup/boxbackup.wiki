@@ -59,19 +59,29 @@ The bucket name can in theory be any DNS name, but it does need to resolve to Am
   * Click on Add User. Call them, for example, `mylaptop`. Enable Programmatic access, but not AWS Management Console access.
   * Click "Attach existing policies directly", and then "Create Policy".
   * Use the Visual Editor and set:
-    * Service: S3.
+    * Service: S3
     * Access Level:
-      * List -> ListBucket;
-      * Read -> GetObject;
-      * Write -> PutObject.
+      * List -> ListBucket (tick)
+      * Read -> GetObject (tick)
+      * Write -> PutObject (tick)
     * Resources:
-      * Bucket: Add ARN, and then enter the bucket name, resulting in e.g. `arn:aws:s3:::mylaptop.myname.s3.amazonaws.com`.
+      * Bucket: Add ARN, and then enter the bucket name, resulting in e.g. `arn:aws:s3:::mylaptop.myname.s3.amazonaws.com`
       * Object: Add ARN, and then:
-        * Bucket name: enter the bucket name;
-        * Object name: tick Any;
-      * Resulting in e.g. `arn:aws:s3:::mylaptop.myname.s3.amazonaws.com/*`.
+        * Bucket name: enter the bucket name
+        * Object name: Any (tick)
+      * Resulting in e.g. `arn:aws:s3:::mylaptop.myname.s3.amazonaws.com/*`
     * Request conditions: select Source IP if you know that your backups will always come from one, or a few, fixed public IP addresses.
-  * Name the new policy after your bucket
+  * Click "Add additional permissions" (at the bottom) and then choose:
+    * Service: SimpleDB
+    * Actions: All SimpleDB actions (tick)
+    * Resources: Domain -> Add ARN:
+      * Region -> Any (tick)
+      * Account -> Any (tick)
+      * Domain name -> `boxbackup_locks`
+    * Request conditions: Source IP: if selected above, enter the same value(s) here.
+  * Click on the **Review Policy** button.
+  * Name the new policy after your bucket.
+  * Click on the **Create Policy** button.
   * Paste the name into the search box (next to Filter Policies) and check the checkbox next to it.
   * Copy and save the Access Key ID and Secret ID.
 * Go to the [Amazon S3 Management Console](https://console.aws.amazon.com/s3/home) page.
@@ -112,4 +122,6 @@ Use the `bbstoreaccounts -3 create` command to initialise the bucket:
 
     ./bin/bbstoreaccounts -c /path/to/bbackupd.conf -3 create mylaptop 10GB 20GB
 
-Create the BackupStoreInfo file to initialise
+This creates the BackupStoreInfo file and initial refcount DB, which makes the store usable by `bbackupd`.
+
+Then run `bbackupd` from the console, with the `-D` (debug) and `-Winfo` (log at info level) options, and check that it starts backing up files. You can then interrupt it with Ctrl+C and configure the daemon to run in the background, just as you would normally (e.g. an `@reboot` line in your personal `crontab`, or install a Windows Service or Mac OS X plist launcher).
