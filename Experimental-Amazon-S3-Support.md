@@ -28,7 +28,8 @@ Although nearly ready for use, the implementation is simplistic and could benefi
 * Management of large numbers of forward diffs of files, which are not robust.
 * More local caching, to avoid refetching the same data from the store repeatedly.
 * More efficient fetching of partial files (e.g. block indexes for diffing).
-* HTTP/1.1 and keepalive support.
+* HTTP/1.1 support, including connection reuse (keep-alive) and chunked transfer-encoding.
+* HTTPS support for transport protection (confidentiality).
 * Support for other storage backends, including Amazon Glacier.
 * Fully test recovery from interrupted uploads, e.g. local BackupStoreInfo not flushed to S3.
 
