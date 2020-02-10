@@ -1,6 +1,9 @@
 # Box Backup Certificates and Accounts Management
 
-There are two steps involved to create an account. You need to create the account on the server, and sign a certificate to give the client permission to connect to the server.
+There are two steps involved to give a client permission to access a server:
+
+* create the account for the client on the server, and 
+* sign a certificate for the client, which the server recognises and allows it to connect.
 
 Running a Certification Authority for TLS (SSL) connections is not trivial. However, Box Backup includes a script to do most of the work in a way which is good enough for most deployments.
 
