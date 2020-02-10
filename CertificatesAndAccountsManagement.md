@@ -7,7 +7,7 @@ There are two steps involved to give a client permission to access a server:
 
 Running a Certification Authority for TLS (SSL) connections is not trivial. However, Box Backup includes a script to do most of the work in a way which is good enough for most deployments.
 
-**IMPORTANT NOTE:** The certificate authority directory is intended to be stored on another server. It should not be kept on the backup server to limit the impact of a server compromise. The instructions and the script assume that it will be kept elsewhere, so will ask you to copy files to and from the CA.
+**IMPORTANT NOTE:** The certificate authority (CA) directory is intended to be stored on another server. It should not be kept on the backup server to limit the impact of a server compromise. The instructions and the script assume that it will be kept elsewhere, so will ask you to copy files to and from the CA.
 
 ## Warning About Clock Times
 
