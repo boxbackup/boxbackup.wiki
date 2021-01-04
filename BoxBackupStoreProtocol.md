@@ -1,10 +1,12 @@
 # Store Protocol
 
-This is the protocol used by `bbackupd` and `bbackupquery` to communicate with `bbstored`, as described in the application for a registered IANA port number (which was granted: TCP port 4186). However it is normally run on the unregistered port 2201 instead.
+This protocol is for management of encrypted files, directories and block indexes (checksums) on an untrusted remote backup server. It is used by `bbackupd` and `bbackupquery` to communicate with `bbstored`, as described in the application for a registered IANA port number (which was granted: TCP port 4186). However it is normally run on the unregistered port 2201 instead.
 
-The protocol is wrapped in TLS, which must be negotiated first. The server verifies the CA that signed the client certificate, and the common name of the client certificate specifies the account number which it is allowed to connect to.
+The protocol is wrapped in TLS, which must be negotiated first. The client must authenticate to the server by providing a client certificate during this negotiation, signed by the Certificate Authority that the server trusts. The Common Name of the client's certificate must be `BACKUP-xx`, where `xx` is the hexadecimal encoding of the 32-bit account number assigned to the client by the server operator, with all leading zeroes removed.
 
-The protocol is a binary stream of messages (wrapped in TLS). After the handshake is complete, the client sends a request message to the server, and receives a response message in reply. Although the client could in theory send more requests without waiting for replies, it currently does not.
+The server verifies the CA that signed the client certificate, and that the client is trying to access the same account ID that is indicated by the common name on the certificate.
+
+The protocol is a binary stream of messages (wrapped in TLS). After the handshake is complete, the client sends request messages to the server, and wait for a response message in reply to each one (synchronous mode). Although the client could in theory send more requests without waiting for replies (asynchronous mode), no known client currently does that.
 
 ## Code Generator
 
@@ -178,9 +180,10 @@ Object header:
 * handshake
 * command
 * reply
-* error, stream.
+* error
+* stream
 
-Since each command has its own sequence of parameters, given above, you could regard each command as a message type.
+Since each command has its own sequence of parameters, given above, you could regard each command as a distinct message type.
     
 ### Message opcodes
 
