@@ -143,14 +143,16 @@ std::auto_ptr<BackupProtocolMessage> BackupProtocolLogin::DoCommand(BackupProtoc
 }
 ```
 
-There are two overloaded siognatures for `DoCommand`:
+Some commands include an upload stream (from client to server) after their properties: those that send variable length data, such as uploading files and attributes. These are marked with a StreamWithCommand flag on the first line of the message definition in BackupProtocol.txt. The client must send a stream after these commands (and only these), and the server must read it, to keep the protocol synchronised.
+
+The code generator creates each command class with two overloaded signatures for the `DoCommand` method:
 
 * `std::auto_ptr<BackupProtocolMessage> DoCommand(BackupProtocolReplyable &rProtocol, BackupStoreContext &rContext) const`
 * `std::auto_ptr<BackupProtocolMessage> DoCommand(BackupProtocolReplyable &rProtocol, BackupStoreContext &rContext, IOStream& rDataStream) const`
 
-The second is for commands (requests) that take a stream after their properties (those that send variable length data, such as uploading files and attributes), and first is for those commands that do not (almost all commands). Only one can be implemented for each command.
+For commands with the StreamWithCommand flag, the first form is auto-generated (to raise an exception) and the second form must be provided by the server process (implemented and linked into the binary). And vice versa for commands without this flag.
 
-Whether or not each command takes a stream is defined in BackupProtocol.txt, by the presence of StreamWithCommand on the first line of the command definition. However this is not defined for reply messages (which are not commands). It is documented as a comment on the command. The client must always and only read the stream (by calling ReceiveStream) if the server has sent one (with SendStreamAfterCommand).
+For reply messages (from server to client) the protocol does not enforce whether a stream is sent after the reply. It is documented as a comment on the command. The server can choose whether to send a stream or not, but if it does then the client must read it, so the client must have enough information to know whether to do so. Therefore it's simplest if each command is always or never followed by a stream. The server sends a stream by calling SendStreamAfterCommand (on the message) before returning the reply message, and the client reads it by calling ReceiveStream (on the protocol).
 
 ## Wire protocol
 
