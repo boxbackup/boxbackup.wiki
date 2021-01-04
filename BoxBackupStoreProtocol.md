@@ -1,6 +1,6 @@
 # Store Protocol
 
-This is the protocol used by bbackupd to communicate with bbstored, as described in the application for a registered IANA port number (which was granted: TCP port 4186). However it is normally run on the unregistered port 2201 instead.
+This is the protocol used by `bbackupd` and `bbackupquery` to communicate with `bbstored`, as described in the application for a registered IANA port number (which was granted: TCP port 4186). However it is normally run on the unregistered port 2201 instead.
 
 The protocol is wrapped in TLS, which must be negotiated first. The server verifies the CA that signed the client certificate, and the common name of the client certificate specifies the account number which it is allowed to connect to.
 
@@ -8,7 +8,7 @@ The protocol is a binary stream of messages (wrapped in TLS). After the handshak
 
 ## Code Generator
 
-The protocol is defined by a machine-readable and human-readable text file, [BackupProtocol](https://github.com/boxbackup/boxbackup/blob/master/lib/backupstore/BackupProtocol.txt). You will likely find additional commands described in that file, which have been added since this document was written. The protocol description is parsed by [makeprotocol.pl](https://github.com/boxbackup/boxbackup/blob/master/lib/server/makeprotocol.pl.in) to generate the code for the client and server classes.
+The protocol is defined by a machine-readable and human-readable text file, [BackupProtocol](https://github.com/boxbackup/boxbackup/blob/master/lib/backupstore/BackupProtocol.txt). You will likely find additional commands described in that file, which have been added since this document was written. The protocol description is parsed by [makeprotocol.pl](https://github.com/boxbackup/boxbackup/blob/master/lib/server/makeprotocol.pl.in) to generate C++ code for the client and server classes, which are used by the supplied applications and tests.
 
 ### Messages
 
@@ -21,7 +21,7 @@ Login		2	Command(LoginConfirmed)
 	CONSTANT	Flags_ReadOnly	1
 ```
 
-Its message ID (on the wire) is 2. It is a Command message, which means that the client will wait for a reply after sending it, which must be a LoginConfirmed message, otherwise the client will throw an UnexpectedReply exception. It has two fields which are 32-bit integers (ClientID and Flags) and defines a single constant, Flags_ReadOnly, with value 1.
+Its message ID (on the wire) is 2. It is a Command message, which means that the client will wait for a reply after sending it, which must be a `LoginConfirmed` message, otherwise the client will throw an `UnexpectedReply` exception. It has two fields which are 32-bit integers (ClientID and Flags) and defines a single constant, Flags_ReadOnly, with value 1.
 
 ### Message types
 
@@ -82,7 +82,7 @@ private:
 
 ### Client usage
 
-The client uses the protocol by constructing a SocketStreamTLS (to connect to the server) and then creating a BackupProtocolClient on that stream. The stream should no longer be used directly after that (at least not to read or write bytes).
+C++ clients uses the protocol by constructing a SocketStreamTLS (to connect to the server) and then creating a BackupProtocolClient on that stream. The stream should no longer be used directly after that (at least not to read or write bytes).
 
 ```
     std::auto_ptr<SocketStream> apConn(new SocketStream);
@@ -141,7 +141,14 @@ std::auto_ptr<BackupProtocolMessage> BackupProtocolLogin::DoCommand(BackupProtoc
 }
 ```
 
-There are two forms of DoCommand, one for commands that take a stream after their properties (those that send variable length data, such as uploading and downloading files) and those that do not. Only one can be implemented for each command. Whether or not each command takes a stream is defined in BackupProtocol.txt, by the presence of StreamWithCommand on the first line of the command definition. However this is not defined for reply messages (which are not commands). It is documented as a comment on the command. The client must always and only read the stream (by calling ReceiveStream) if the server has sent one (with SendStreamAfterCommand).
+There are two overloaded siognatures for `DoCommand`:
+
+* `std::auto_ptr<BackupProtocolMessage> DoCommand(BackupProtocolReplyable &rProtocol, BackupStoreContext &rContext) const`
+* `std::auto_ptr<BackupProtocolMessage> DoCommand(BackupProtocolReplyable &rProtocol, BackupStoreContext &rContext, IOStream& rDataStream) const`
+
+The second is for commands (requests) that take a stream after their properties (those that send variable length data, such as uploading files and attributes), and first is for those commands that do not (almost all commands). Only one can be implemented for each command.
+
+Whether or not each command takes a stream is defined in BackupProtocol.txt, by the presence of StreamWithCommand on the first line of the command definition. However this is not defined for reply messages (which are not commands). It is documented as a comment on the command. The client must always and only read the stream (by calling ReceiveStream) if the server has sent one (with SendStreamAfterCommand).
 
 ## Handshake message
 
@@ -162,44 +169,50 @@ Object header:
     (followed by mObjSize bytes of data)
     (followed by a stream, but only if the command's flags include StreamWithCommand)
 
-Message Types :  
-handshake, command, reply, error, stream.
+## Message Types
+  
+* handshake
+* command
+* reply
+* error, stream.
 
 Since each command has its own sequence of parameters, given above, you could regard each command as a message type.
     
-Message opcodes :
-Operation codes are given in brackets after each message description above.
+## Message opcodes
+
+Operation codes (values of the mObjType field) are given in brackets under each message heading below (e.g. mObjType = 1).
      
-Message Sequences :
+## Message Sequences
+
 After handshake, the client sends Command messages to the server, and receives Reply messages (one of which is Error).
 
 ### Commands (requests) and replies
 
-Any command (except Handshake) may receive an Error reply. Otherwise, the expected reply type for each message is defined in BackupProtocol.txt:
+Any command (except Handshake) may receive an Error reply. Otherwise, the expected reply type for each message is defined in [BackupProtocol.txt](https://github.com/boxbackup/boxbackup/blob/master/lib/backupstore/BackupProtocol.txt):
 
-|                            client message                             |  expected response from server   |
-| ------------------------------------------------------------------- | ------------------------------ |
-|                               Handshake                               |            Handshake             |
-|                                Version                                |             Version              |
-|                                 Login                                 | LoginConfirmed |
-|                               Finished                                |             Finished             |
-|             SetClientStoreMarker              |             Success              |
-|                        GetObject                         |   Success (followed by stream)   |
-|                       MoveObject                        |             Success              |
-|                    GetObjectName                     |     ObjectName     |
-|                  CreateDirectory                   |             Success              |
-|                    ListDirectory                     |         Success + stream         |
-|              ChangeDirAttributes               |             Success              |
-|                  DeleteDirectory                   |             Success              |
-|                UndeleteDirectory                 |             Success              |
-|                    StoreFile + stream                    |             Success              |
-|                          GetFile                           |         Success + stream         |
-| SetReplacementFileAttributes + stream |             Success              |
-|                       DeleteFile                        |             Success              |
-|                           GetBlockIndexByID                           |         Success + stream         |
-|              GetBlockIndexByName               |         Success + stream         |
-|                  GetAccountUsage                   |   AccountUsage   |
-|                       GetIsAlive                        |        IsAlive        |
+|        client message                 |  expected response from server |
+| ------------------------------------- | ------------------------------ |
+| Handshake                             | Handshake                      |
+| Version                               | Version                        |
+| Login                                 | LoginConfirmed                 |
+| Finished                              | Finished                       |
+| SetClientStoreMarker                  | Success                        |
+| GetObject                             | Success (followed by stream)   |
+| MoveObject                            | Success                        |
+| GetObjectName                         | ObjectName                     |
+| CreateDirectory                       | Success                        |
+| ListDirectory                         | Success + stream               |
+| ChangeDirAttributes                   | Success                        |
+| DeleteDirectory                       | Success                        |
+| UndeleteDirectory                     | Success                        |
+| StoreFile + stream                    | Success                        |
+| GetFile                               | Success + stream               |
+| SetReplacementFileAttributes + stream | Success                        |
+| DeleteFile                            | Success                        |
+| GetBlockIndexByID                     | Success + stream               |
+| GetBlockIndexByName                   | Success + stream               |
+| GetAccountUsage                       | AccountUsage                   |
+| GetIsAlive                            | IsAlive                        |
 
 ### Error
 
