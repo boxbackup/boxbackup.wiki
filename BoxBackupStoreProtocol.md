@@ -160,7 +160,7 @@ Object header:
     u_int32_t       mObjSize;
     u_int32_t       mObjType;
     (followed by mObjSize bytes of data)
-    (followed by a stream, but only if the command's flags include [StreamWithCommand](StreamWithCommand))
+    (followed by a stream, but only if the command's flags include StreamWithCommand)
 
 Message Types :  
 handshake, command, reply, error, stream.
