@@ -168,19 +168,21 @@ If you wish to implement your own clients (e.g. without language bindings to the
 * Error
 * Stream
 
-Since each command has its own sequence of parameters, given above, you could regard each command as a distinct message type.
+Since each command has its own sequence of parameters (described in detail below), you could regard each command as a distinct message type.
 
 ### Handshake message
 
-Both sides send a handshake immediately on connection, and then read the other side's handshake. The message format is just a 32-byte character field:
+Both sides send a Handshake immediately on connection, and then read the other side's Handshake. The message format is just a 32-byte character field:
 
     char mIdent[32];
 
 The ident used by both sides is currently "Box-Backup:v=C". If either side does not recognise the ident sent by the other, it must disconnect immediately.
 
+It is possible that the client will hang, if it connects to a server which does not reply to the Handshake message, so it should disconnect if it does not receive the server's Handshake within some reasonable time.
+
 ### Protocol messages
 
-After handshaking, all messages are protocol messages, of the form:
+After the Handshake, all messages are protocol messages, of the form:
 
     u_int32_t       mObjSize;
     u_int32_t       mObjType;
@@ -250,6 +252,8 @@ And SubType is one of:
     CONSTANT        Err_DiffFromFileDoesNotExist            12
     CONSTANT        Err_DoesNotExistInDirectory             13
     CONSTANT        Err_PatchConsistencyError               14
+    CONSTANT        Err_MultiplyReferencedObject            15
+    CONSTANT        Err_DisabledAccount                     16
 
 The server can send Error messages in response to any Command, instead of the usual Reply message type for that Command.
 
@@ -257,19 +261,19 @@ The server can send Error messages in response to any Command, instead of the us
 
 Stream message (mObjType = 0xffffffff)
 
-This type of message is sent following some command and reply messages. The receiver must know, after reading the command or reply, whether to expect a stream to follow it. If it does not, it may send another command, and read the stream instead of the response to that command, and throw an exception because the stream type does not match the expected response type for the command that it sent.
+This type of message is sent following some command and reply messages. The receiver must know, after reading the command or reply, whether to expect a stream to follow it. If it does not, the connection may become desynchronised: the client may send another command, and read the stream instead of the response to that command, and throw an exception (ConnectionException::Protocol_UnexpectedReply) because the stream type does not match the expected response type for the command that it sent.
 
-If the size of the stream object (mObjSize) is the special value 0xffffffff (ProtocolStream_SizeUncertain), then the length of the stream is not known by either side until the complete stream has been read. In this case, the stream consists of a series of chunks of known sizes (similar to HTTP Chunked Encoding), followed by a terminating chunk, and the receiver must read and parse all of it in order to synchronize with following messages.
+If the size of the stream object (mObjSize) is the special value 0xffffffff (ProtocolStream_SizeUncertain), then the length of the stream is not known by either side until the complete stream has been read. In this case, the stream consists of a series of chunks of known sizes (similar to HTTP Chunked Encoding), followed by a terminating chunk, and the receiver must read and parse all of it in order to synchronise with following messages.
 
-If the size of the stream object is not 0xffffffff, then the receiver can simply read and discard a fixed number of bytes to resynchronize.
+If the size of the stream object is not 0xffffffff, then the receiver can simply read and discard a fixed number of bytes to resynchronise.
 
-If the size of the stream object (mObjSize) is 0xffffffff, then the stream consists of chunks prefixed by a header byte, which indicates the length of the chunk.
+If the size of the stream object (mObjSize) is 0xffffffff, then the stream consists of chunks, each starting by a header byte, which indicates the length of the data in that chunk.
 
 If the header byte is 0 (ProtocolStreamHeader_EndOfStream), then no data follows, and the stream is finished.
 
 If the header byte is 253 (ProtocolStreamHeader_SizeIs64k), then 64*1024 bytes of data follow.
 
-If the header byte is 252 or less, then the number of bytes can be determined by lookup in the following table:
+If the header byte is between 1 and 252, then the number of bytes can be determined by lookup in the following table:
 
 | Header Byte (range of values => H) | Number of bytes (function of H) | Length of longest block |
 |--------|-----------------------|------|
@@ -322,9 +326,11 @@ LoginConfirmed message (mObjType = 3):
     int64           BlocksSoftLimit
     int64           BlocksHardLimit
 
-See the SetClientStoreMarker message type below for more information about the ClientStoreMarker.
+The ClientStoreMarker is used to allow clients to invalidate any cached state when the store has been modified by another client. Clients which have any locally cached state should always save the current value along with that state, and check on connection that the current value (in the LoginConfirmed message) matches their saved value, and if not they should discard their cached state.
 
-The BlocksUsed, BlocksSoftLimit and BlocksHardLimit indicate the space used and available on the store. 
+Clients which modify the store should always change the value after doing so (using the SetClientStoreMarker message), to invalidate the caches of other clients. They can change it to the current timestamp, or any value which is very unlikely to be chosen by another client. It is only necessary to do this once per connection (e.g. on the first change to the store).
+
+The BlocksUsed, BlocksSoftLimit and BlocksHardLimit indicate the space used and available on the store. The block size is set on the server (by the `raidfile-config` command), and the client can find it using the `AccountUsage` command. The `BlocksHardLimit` is an upper bound on the `BlocksUsed`, but if more than `BlocksSoftLimit` blocks are used, the server will try to free up space (by removing deleted files, and old versions of files) to bring it back under the `BlocksSoftLimit`.
 
 #### Finished
 
@@ -348,17 +354,21 @@ SetClientStoreMarker message (mObjType = 6):
 
     int64           ClientStoreMarker
 
-The client sends this to the server to set the current ClientStoreMarker. Clients which have any locally cached state should always save the current value along with that state, and check on connection that the current value matches their saved value, and if not they should discard their cached state. Clients which modify the store should always change the value after doing so, to invalidate the caches of other clients. They can change it to the current timestamp, or any value which is very unlikely to be chosen by another client.
+The client sends this to the server to set the current ClientStoreMarker. See the description of the `LoginConfirmed` message above.
 
 #### GetObject
 
 GetObject (mObjType = 10):
 
     int64           ObjectID
+    # reply has stream following (if successful)
+
+
+
     CONSTANT        NoObject        0
     # reply has stream following, if ObjectID != NoObject
 
-Retrieve the encrypted data stream for a file object (not directories). If it's stored as a patch from another version, then the server will reconstruct it and send the reconstructed version as the response.
+Retrieve the encrypted data stream for a file object (not directories). If the object does not exist, then older versions would return a Success object with ObjectID == 0 (NoObject) and no stream following. Newer versions return Error(Err_DoesNotExist) instead. Otherwise it returns Success, followed by a stream containing the object data. If the object is stored (on the server) as a patch from another version, then the server will reconstruct it and send the reconstructed version in the stream.
 
 #### MoveObject
 
@@ -373,7 +383,7 @@ MoveObject (mObjType = 11):
     CONSTANT Flags_MoveAllWithSameName              1
     CONSTANT Flags_AllowMoveOverDeletedObject       2
 
-Move an object (file or directory) from one directory to another.
+Move an object (file or directory) from one directory to another, and/or rename it.
 
 #### GetObjectName
 
@@ -395,7 +405,7 @@ ObjectName (mObjType = 13):
     int64           ModificationTime
     int64           AttributesHash
     int16           Flags
-    # NumNameElements is zero if the object doesn't exist
+    # NumNameElements is zero (NumNameElements_ObjectDoesntExist) if the object doesn't exist
     CONSTANT        NumNameElements_ObjectDoesntExist       0
     # a stream of Filename objects follows, if and only if NumNameElements > 0
 
