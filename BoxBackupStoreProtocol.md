@@ -143,6 +143,8 @@ std::auto_ptr<BackupProtocolMessage> BackupProtocolLogin::DoCommand(BackupProtoc
 }
 ```
 
+### Streaming
+
 Some commands include an upload stream (from client to server) after their properties: those that send variable length data, such as uploading files and attributes. These are marked with a StreamWithCommand flag on the first line of the message definition in BackupProtocol.txt. The client must send a stream after these commands (and only these), and the server must read it, to keep the protocol synchronised.
 
 The code generator creates each command class with two overloaded signatures for the `DoCommand` method:
@@ -158,48 +160,44 @@ For reply messages (from server to client) the protocol does not enforce whether
 
 If you wish to implement your own clients (e.g. without language bindings to the C++ reference implementation) you may find this wire-level description useful. It also describes the individual messages in more detail, which is probably useful in working out how to use them, especially if you don't wish to scour the C++ code for example usage.
 
+### Message Types
+  
+* Handshake
+* Command
+* Reply 
+* Error
+* Stream
+
+Since each command has its own sequence of parameters, given above, you could regard each command as a distinct message type.
+
 ### Handshake message
 
 Both sides send a handshake immediately on connection, and then read the other side's handshake. The message format is just a 32-byte character field:
 
     char mIdent[32];
 
-The ident used by both sides is currently "Box-Backup:v=C". If either side does not recognise the ident sent by the other, it will disconnect immediately.
+The ident used by both sides is currently "Box-Backup:v=C". If either side does not recognise the ident sent by the other, it must disconnect immediately.
 
 ### Protocol messages
 
 After handshaking, all messages are protocol messages, of the form:
 
-Object header:
-
     u_int32_t       mObjSize;
     u_int32_t       mObjType;
     (followed by mObjSize bytes of data)
-    (followed by a stream, but only if the command's flags include StreamWithCommand)
+    (maybe followed by a stream, depending on the message type)
 
-### Message Types
-  
-* handshake
-* command
-* reply
-* error
-* stream
-
-Since each command has its own sequence of parameters, given above, you could regard each command as a distinct message type.
+There is an exception to the "mObjSize bytes of data" part for Stream messages when `mObjSize` is `0xffffffff`. See the description of the Stream message below.
     
 ### Message opcodes
 
 Operation codes (values of the mObjType field) are given in brackets under each message heading below (e.g. mObjType = 1).
      
-### Message Sequences
+### Message sequences
 
-After handshake, the client sends Command messages to the server, and receives Reply messages (one of which is Error).
+After handshake, the client sends Command messages to the server, and receives Reply messages from the server. For each Command message, there is a specific type of Reply message which the client expects and the server must send back:
 
-### Commands (requests) and replies
-
-Any command (except Handshake) may receive an Error reply. Otherwise, the expected reply type for each message is defined in [BackupProtocol.txt](https://github.com/boxbackup/boxbackup/blob/master/lib/backupstore/BackupProtocol.txt):
-
-| client message                        |  expected response from server |
+| client message (Command)              |  expected response from server (Reply) |
 | ------------------------------------- | ------------------------------ |
 | Handshake                             | Handshake                      |
 | Version                               | Version                        |
@@ -222,6 +220,8 @@ Any command (except Handshake) may receive an Error reply. Otherwise, the expect
 | GetBlockIndexByName                   | Success + stream               |
 | GetAccountUsage                       | AccountUsage                   |
 | GetIsAlive                            | IsAlive                        |
+
+These are defined in [BackupProtocol.txt](https://github.com/boxbackup/boxbackup/blob/master/lib/backupstore/BackupProtocol.txt), where you may find other types of Command messages, and their expected Reply messages.
 
 #### Error
 
@@ -251,7 +251,7 @@ And SubType is one of:
     CONSTANT        Err_DoesNotExistInDirectory             13
     CONSTANT        Err_PatchConsistencyError               14
 
-This message type can sent in response to any command, instead of the usual response type for that message.
+The server can send Error messages in response to any Command, instead of the usual Reply message type for that Command.
 
 #### Stream
 
@@ -290,13 +290,26 @@ Version message (mObjType = 1):
 
     int32   Version
 
+Sent by client to server, and then server to client in response, to check version compatibility before sending Login Message.
+
+Currently the only supported version is 1.
+
+If the server returns a different version than the one that the client sent, the client should immediately disconnect. The server MAY return the version that the client sent, even if it supports a higher version, as long as it is confident that clients using that version of the protocol can safely talk to it. This allows rolling upgrades of all clients following a server upgrade.
+
 #### Login
 
 Login Message (mObjType = 2):
 
     int32           ClientID
     int32           Flags
+
+The ClientID indicates the account number which the client wishes to access. This must match the account number in the Common Name of the client certificate which it presented during TLS negotiation.
+
+Flags can currently be zero, or any combination of the flags defined in the protocol for this message:
+
     CONSTANT        Flags_ReadOnly  1
+
+The ReadOnly flag indicates that the client would like a read-only connection to the server. Only one read-write connection is allowed at a time, but multiple read-only connections are allowed at any time, including when a read-write connection is already in progress. This means that read-only clients may see an inconsistent view of the store, which is changing while they are connected (because a read-write client is connected and modifying it), and they must be prepared to deal with that.
 
 The successful reply is a LoginConfirmed message.
 
@@ -308,6 +321,10 @@ LoginConfirmed message (mObjType = 3):
     int64           BlocksUsed
     int64           BlocksSoftLimit
     int64           BlocksHardLimit
+
+See the SetClientStoreMarker message type below for more information about the ClientStoreMarker.
+
+The BlocksUsed, BlocksSoftLimit and BlocksHardLimit indicate the space used and available on the store. 
 
 #### Finished
 
