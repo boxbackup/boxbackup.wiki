@@ -147,7 +147,7 @@ There are two forms of DoCommand, one for commands that take a stream after thei
 
 Both sides send a handshake immediately on connection, and then read the other side's handshake. The message format is just a 32-byte character field:
 
-    char mIdent32;
+    char mIdent[32];
 
 The ident used by both sides is currently "Box-Backup:v=C". If either side does not recognise the ident sent by the other, it will disconnect immediately.
 
