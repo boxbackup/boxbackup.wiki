@@ -2,6 +2,10 @@
 
 The following are projects that extend or enhance Box Backup functionality. Please add yours to this wiki page.
 
+## BBQ
+
+[BBQ](https://github.com/karinushka/bbq) is a simple reference client for the BoxBackup protocol, written in Go by [@karinushka](https://github.com/karinushka). Using Go makes it more accessible to people and very easy to plug into existing frameworks, such as Go-Fuse and such. Also the command line client has neater features than the existing bbackupquery :).
+
 ## Management GUI
 
 This is a web interface for managing a Box Backup server, under development in the Box Backup trunk as a contribution. See [WebManagementInterface](WebManagementInterface) for more details.
