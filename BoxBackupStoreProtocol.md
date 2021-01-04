@@ -150,7 +150,11 @@ The second is for commands (requests) that take a stream after their properties 
 
 Whether or not each command takes a stream is defined in BackupProtocol.txt, by the presence of StreamWithCommand on the first line of the command definition. However this is not defined for reply messages (which are not commands). It is documented as a comment on the command. The client must always and only read the stream (by calling ReceiveStream) if the server has sent one (with SendStreamAfterCommand).
 
-## Handshake message
+## Wire protocol
+
+If you wish to implement your own clients (e.g. without language bindings to the C++ reference implementation) you may find this wire-level description useful. It also describes the individual messages in more detail, which is probably useful in working out how to use them, especially if you don't wish to scour the C++ code for example usage.
+
+### Handshake message
 
 Both sides send a handshake immediately on connection, and then read the other side's handshake. The message format is just a 32-byte character field:
 
@@ -158,7 +162,7 @@ Both sides send a handshake immediately on connection, and then read the other s
 
 The ident used by both sides is currently "Box-Backup:v=C". If either side does not recognise the ident sent by the other, it will disconnect immediately.
 
-## Protocol messages
+### Protocol messages
 
 After handshaking, all messages are protocol messages, of the form:
 
@@ -169,7 +173,7 @@ Object header:
     (followed by mObjSize bytes of data)
     (followed by a stream, but only if the command's flags include StreamWithCommand)
 
-## Message Types
+### Message Types
   
 * handshake
 * command
@@ -178,11 +182,11 @@ Object header:
 
 Since each command has its own sequence of parameters, given above, you could regard each command as a message type.
     
-## Message opcodes
+### Message opcodes
 
 Operation codes (values of the mObjType field) are given in brackets under each message heading below (e.g. mObjType = 1).
      
-## Message Sequences
+### Message Sequences
 
 After handshake, the client sends Command messages to the server, and receives Reply messages (one of which is Error).
 
@@ -214,7 +218,7 @@ Any command (except Handshake) may receive an Error reply. Otherwise, the expect
 | GetAccountUsage                       | AccountUsage                   |
 | GetIsAlive                            | IsAlive                        |
 
-### Error
+#### Error
 
 Error message (mObjType = 0):
 
@@ -239,13 +243,13 @@ where Type is always 1000 and SubType is one of:
     CONSTANT        Err_DoesNotExistInDirectory             13
     CONSTANT        Err_PatchConsistencyError               14
 
-### Version
+#### Version
 
 Version message (mObjType = 1):
 
     int32   Version
 
-### Login
+#### Login
 
 Login Message (mObjType = 2):
 
@@ -255,7 +259,7 @@ Login Message (mObjType = 2):
 
 The successful reply is a LoginConfirmed message.
 
-### LoginConfirmed
+#### LoginConfirmed
 
 LoginConfirmed message (mObjType = 3):
 
@@ -264,7 +268,7 @@ LoginConfirmed message (mObjType = 3):
     int64           BlocksSoftLimit
     int64           BlocksHardLimit
 
-### Finished
+#### Finished
 
 Finished message (mObjType = 4):
 
@@ -272,7 +276,7 @@ Finished message (mObjType = 4):
 
 The client sends this as the last command. The server replies with one of the same, and then closes the connection.
 
-### Success
+#### Success
 
 Success message (mObjType = 5):
 
@@ -280,13 +284,15 @@ Success message (mObjType = 5):
 
 The successful response to most commands. The ObjectID field is not always used, and its meaning depends on the command that it's replying to.
 
-### SetClientStoreMarker
+#### SetClientStoreMarker
 
 SetClientStoreMarker message (mObjType = 6):
 
     int64           ClientStoreMarker
 
-### GetObject
+The client sends this to the server to set the current ClientStoreMarker. Clients which have any locally cached state should always save the current value along with that state, and check on connection that the current value matches their saved value, and if not they should discard their cached state. Clients which modify the store should always change the value after doing so, to invalidate the caches of other clients. They can change it to the current timestamp, or any value which is very unlikely to be chosen by another client.
+
+#### GetObject
 
 GetObject (mObjType = 10):
 
@@ -294,7 +300,9 @@ GetObject (mObjType = 10):
     CONSTANT        NoObject        0
     # reply has stream following, if ObjectID != NoObject
 
-### MoveObject
+Retrieve the encrypted data stream for a file object (not directories). If it's stored as a patch from another version, then the server will reconstruct it and send the reconstructed version as the response.
+
+#### MoveObject
 
 MoveObject (mObjType = 11):
 
@@ -307,7 +315,9 @@ MoveObject (mObjType = 11):
     CONSTANT Flags_MoveAllWithSameName              1
     CONSTANT Flags_AllowMoveOverDeletedObject       2
 
-### GetObjectName
+Move an object (file or directory) from one directory to another.
+
+#### GetObjectName
 
 GetObjectName (mObjType = 12):
 
@@ -317,7 +327,9 @@ GetObjectName (mObjType = 12):
 
     # set ObjectID to ObjectID_DirectoryOnly to only get info on the directory
 
-### ObjectName
+Get the name and attributes of the given object.
+
+#### ObjectName
 
 ObjectName (mObjType = 13):
 
@@ -329,7 +341,9 @@ ObjectName (mObjType = 13):
     CONSTANT        NumNameElements_ObjectDoesntExist       0
     # a stream of Filename objects follows, if and only if NumNameElements > 0
 
-### CreateDirectory
+The reply to a GetObjectName command.
+
+#### CreateDirectory
 
 CreateDirectory (mObjType = 20):
 
@@ -338,7 +352,9 @@ CreateDirectory (mObjType = 20):
     Filename        DirectoryName
     # stream following containing attributes
 
-### ListDirectory
+Create a new subdirectory in the given containing directory. The Success response contains the new directory's object ID.
+
+#### ListDirectory
 
 ListDirectory (mObjType = 21):
 
@@ -355,7 +371,9 @@ ListDirectory (mObjType = 21):
     CONSTANT        Flags_OldVersion                8
     CONSTANT        RootDirectory                   1
 
-### ChangeDirAttributes
+Gets the contents of a directory object. The Success response will be followed by a stream of the directory data, in which the file names and attributes are encrypted.
+
+#### SetReplacementFileAttributes
 
 ChangeDirAttributes (mObjType = 22):
 
@@ -363,19 +381,21 @@ ChangeDirAttributes (mObjType = 22):
     int64           AttributesModTime
     # stream following containing attributes
 
-### DeleteDirectory
+Changes the attributes of a directory (they are saved in the directory itself). The new attributes are not processed by the server, simplyt stored and returned with the directory itself. 
+
+#### DeleteDirectory
 
 DeleteDirectory (mObjType = 23):
 
     int64           ObjectID
 
-### UndeleteDirectory
+#### UndeleteDirectory
 
 UndeleteDirectory (mObjType = 24):
 
     int64           ObjectID
 
-### StoreFile
+#### StoreFile
 
 StoreFile (mObjType = 30):
 
@@ -386,7 +406,7 @@ StoreFile (mObjType = 30):
     Filename        Filename
     # then send a stream containing the encoded file
 
-### GetFile
+#### GetFile
 
 GetFile (mObjType = 31):
 
@@ -396,7 +416,7 @@ GetFile (mObjType = 31):
     # reply has stream following, containing an encoded file IN STREAM ORDER
     # (use GetObject to get it in file order)
 
-### SetReplacementFileAttributes
+#### SetReplacementFileAttributes
 
 SetReplacementFileAttributes (mObjType = 32):
 
@@ -405,7 +425,7 @@ SetReplacementFileAttributes (mObjType = 32):
     Filename        Filename
     # stream follows containing attributes
 
-### DeleteFile
+#### DeleteFile
 
 DeleteFile (mObjType = 33):
 
@@ -413,25 +433,25 @@ DeleteFile (mObjType = 33):
     Filename        Filename
     # will return 0 if the object couldn't be found in the specified directory
 
-### GetBlockIndexByID
+#### GetBlockIndexByID
 
 GetBlockIndexByID (mObjType = 34):
 
     int64           ObjectID
 
-### GetBlockIndexByName
+#### GetBlockIndexByName
 
 GetBlockIndexByName (mObjType = 35):
 
     int64           InDirectory
 
-### GetAccountUsage
+#### GetAccountUsage
 
 GetAccountUsage (mObjType = 40):
 
     # no data members
 
-### AccountUsage
+#### AccountUsage
 
 AccountUsage (mObjType = 41):
 
@@ -443,7 +463,7 @@ AccountUsage (mObjType = 41):
     int64   BlocksHardLimit
     int32   BlockSize
 
-### GetIsAlive
+#### GetIsAlive
 
 GetIsAlive (mObjType = 42):
 
@@ -451,7 +471,7 @@ GetIsAlive (mObjType = 42):
 
 A ping/keepalive request.
 
-### IsAlive
+#### IsAlive
 
 IsAlive (mObjType = 43):
 
