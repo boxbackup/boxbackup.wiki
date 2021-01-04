@@ -230,9 +230,12 @@ Error message (mObjType = 0):
     int32           Type
     int32           SubType
 
-where Type is always 1000 and SubType is one of:
+Where Type is always 1000:
 
     CONSTANT        ErrorType                               1000
+
+And SubType is one of:
+
     CONSTANT        Err_WrongVersion                        1
     CONSTANT        Err_NotInRightProtocolPhase             2
     CONSTANT        Err_BadLogin                            3
@@ -248,6 +251,39 @@ where Type is always 1000 and SubType is one of:
     CONSTANT        Err_DoesNotExistInDirectory             13
     CONSTANT        Err_PatchConsistencyError               14
 
+This message type can sent in response to any command, instead of the usual response type for that message.
+
+#### Stream
+
+Stream message (mObjType = 0xffffffff)
+
+This type of message is sent following some command and reply messages. The receiver must know, after reading the command or reply, whether to expect a stream to follow it. If it does not, it may send another command, and read the stream instead of the response to that command, and throw an exception because the stream type does not match the expected response type for the command that it sent.
+
+If the size of the stream object (mObjSize) is the special value 0xffffffff (ProtocolStream_SizeUncertain), then the length of the stream is not known by either side until the complete stream has been read. In this case, the stream consists of a series of chunks of known sizes (similar to HTTP Chunked Encoding), followed by a terminating chunk, and the receiver must read and parse all of it in order to synchronize with following messages.
+
+If the size of the stream object is not 0xffffffff, then the receiver can simply read and discard a fixed number of bytes to resynchronize.
+
+If the size of the stream object (mObjSize) is 0xffffffff, then the stream consists of chunks prefixed by a header byte, which indicates the length of the chunk.
+
+If the header byte is 0 (ProtocolStreamHeader_EndOfStream), then no data follows, and the stream is finished.
+
+If the header byte is 253 (ProtocolStreamHeader_SizeIs64k), then 64*1024 bytes of data follow.
+
+If the header byte is 252 or less, then the number of bytes can be determined by lookup in the following table:
+
+| Header Byte (range of values => H) | Number of bytes (function of H) | Length of longest block |
+|--------|-----------------------|------|
+|0-64    |H                      |64    |
+|65-96   |64 + (H-64) * 8        |320   |
+|97-112  |320 + (H-96) * 16      |576   |
+|113-128 |576 + (H-112) * 32     |1088  |
+|129-135 |1088 + (H-128) * 64    |1536  |
+|136-147 |1536 + (H-135) * 128   |3072  |
+|148-159 |3072 + (H-147) * 256   |6144  |
+|160-231 |6144 + (H-159) * 512   |43008 |
+|232-252 |43008 + (H-231) * 1024 |64512 |
+|253     |65536                  |65536 |
+ 
 #### Version
 
 Version message (mObjType = 1):
