@@ -190,7 +190,7 @@ After handshake, the client sends Command messages to the server, and receives R
 
 Any command (except Handshake) may receive an Error reply. Otherwise, the expected reply type for each message is defined in [BackupProtocol.txt](https://github.com/boxbackup/boxbackup/blob/master/lib/backupstore/BackupProtocol.txt):
 
-|        client message                 |  expected response from server |
+| client message                        |  expected response from server |
 | ------------------------------------- | ------------------------------ |
 | Handshake                             | Handshake                      |
 | Version                               | Version                        |
