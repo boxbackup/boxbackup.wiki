@@ -8,24 +8,20 @@ Firstly, check that all the clocks on your clients, servers and signing machines
 
 ## Box Backup Compilation and Installation
 
-In the following instructions, replace _0.00_ with the actual version number of the archive you have downloaded.
+If you have problems with detection or compilation that relate to OpenSSL, please check the [OpenSSL Notes](OpenSSLNotes).
 
-You need the latest version of OpenSSL, as some of the extra APIs it provides are required. You should have this anyway, as earlier versions have security flaws. (If you have an earlier version installed, the configuration script will give you instructions on enabling experimental support for older versions.)
-
-See [OpenSSLNotes](OpenSSLNotes) for more information on OpenSSL issues.
-
-There are some notes in the archive about compiling on various platforms within the _boxbackup-0.00_ directory - read them first. For example, if you are compiling under Linux, look for _LINUX.txt_ as _boxbackup-0.00/LINUX.txt_ after untaring the archive.
-
-Download the archive, then in that directory type the following commands:
+You will need to install at least Git, a C++ compiler, Make, Autoconf, Automake, Zlib and OpenSSL (libraries and headers). Then run:
 
 ```
-tar xvzf boxbackup-0.00.tgz
-cd boxbackup-0.00
+git clone https://github.com/boxbackup/boxbackup.git
+# git checkout <branch> if required
+cd boxbackup
+./bootstrap
 ./configure
 make
 ```
 
-The server and client will be built and packaged up for installation on this machine, or ready to be transferred as tar files to another machine for installation.
+The server and client will be built and packaged up for installation on this machine, or ready to be transferred as tar files to another (sufficiently similar) machine for installation.
 
 This builds two parcels of binaries and scripts, `backup-client` and `backup-server`. The generated installation scripts assumes you want everything installed in `/usr/local/sbin`.
 
@@ -70,17 +66,16 @@ See [OpenSSLNotes](OpenSSLNotes) for the OpenSSL-specific options.
 
 ## Tests
 
-There are a number of unit tests provided. To compile and run one use one of the following commands:
+There are a number of unit tests provided. Generally you would run the entire test suite, first in debug mode and then in release mode:
 
 ```
-./runtest.pl bbackupd release
-./runtest.pl common debug
 ./runtest.pl ALL
+./runtest.pl ALL release
 ```
 
-The `runtest.pl` script will compile and run the test. The first argument is the test name, and the second the type of build. Use `ALL` as a test name to run all the tests.
+The `runtest.pl` script will compile and run the tests. The first argument is the test name, and the second the type of build. Use `ALL` as a test name to run all the tests.
 
-The output from the tests is slightly muddled using this script. If you're developing, porting or trying out new things, it might be better to use the following scheme:
+The output from the tests can be hard to separate when using this script. If you're developing, porting or trying out new things, it might be better to use the following scheme:
 
 ```
 cd test/bbackupd
