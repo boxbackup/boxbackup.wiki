@@ -32,17 +32,7 @@ The easiest way to install Box Backup is to download and install a binary packag
 
 If you know of any pre-packaged and supported versions for other architectures then please update this part of the wiki.
 
-If you have a different system to the above then you'll need to build it from the [source code](SourceCodeRepository) by following the [GeneralInstall](GeneralInstall) instructions.
-
-## Source Code
-
-If no binary package is available, or you need a more recent version to fix a bug, then you can download and compile the source code.
-
-Please use the latest commit on the master branch on [GitHub](GitHub) unless you have a very good reason not to (for example, if you know for sure that it has an issue that was recently introduced and not yet fixed). 
-
-We use continuous integration to test new commits before pushing them to the master branch. This should ensure that the master branch always passes all of our tests, and is of sufficient quality for a release. We do not plan to make any specific numbered version releases any more, since the master branch is always of release quality.
-
-Problems in older releases will likely only be fixed by a new commit on the master branch, not by backporting to a maintenance branch. We hope to avoid maintenance branches completely.
+If you have a system not listed above, or you need a more recent version to fix a bug, then you can [download and compile the source code](#CompilingFromSource).
 
 ## Packaged Versions
 
@@ -192,15 +182,15 @@ WantedBy=multi-user.target
 
 ## Compiling from Source
 
-We recommend that you download one of the [official release tarballs](https://github.com/boxbackup/boxbackup/releases) unless you want to try out a development version or help us with testing and debugging.
+Please use the latest commit on the master branch on [GitHub](GitHub) unless you have a very good reason not to (for example, if you know for sure that it has an issue that was recently introduced and not yet fixed). 
 
-If you have downloaded the source code [from the repository](SourceCodeRepository) instead of an official release tarball, then you won't have a `configure` file, and you must run the `bootstrap` script first:
+We use continuous integration to test new commits before pushing them to the master branch. This should ensure that the master branch always passes all of our tests, and is of sufficient quality for a release. We do not plan to make any specific numbered version releases any more, since the master branch is always of release quality.
 
-```
-./bootstrap
-```
+Problems in older releases will likely only be fixed by a new commit on the master branch, not by backporting to a maintenance branch. We hope to avoid maintenance branches completely.
 
-In either case, follow the instructions on the [general installation](GeneralInstall) page.
+### Linux, Mac OS X and FreeBSD
+
+Please follow the instructions on the [general installation](GeneralInstall) page.
 
 ### Solaris and [OpenSolaris](OpenSolaris)
 
@@ -230,7 +220,7 @@ Then follow the remaining instructions on the [general installation](GeneralInst
 
 ### Windows
 
-Please follow the [Windows compilation instructions](CompilationOnWindows) rather than the generic ones above.
+Please follow the [Windows compilation instructions](CompilationOnWindows).
 
 ## Upgrading
 
