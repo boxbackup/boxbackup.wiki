@@ -234,14 +234,6 @@ Please follow the [Windows compilation instructions](CompilationOnWindows) rathe
 
 ## Upgrading
 
-Unless otherwise stated for a particular Box Backup version, both the client and server **must** be running the same software version (ie if you upgrade the server then you must also upgrade all of your clients).
+Unless otherwise stated for a particular Box Backup version, both the client and server **should** be running the same software version (i.e. if you upgrade the server then you must also upgrade all of your clients). We try to maintain backwards compatibility between newer servers and older clients, so you should be able to upgrade the server first, and then the clients. If you find an incompatibility, please let us know, and we will either fix it or document it here.
 
-Generally speaking, the data held by your backup server should be preserved when upgrading the server. Again, refer to the specific page on the version you're upgrading to for exact details. Note that even though the data might be preserved when moving up in version (eg from 0.09 to 0.10), the same is not generally true when _downgrading_ the server as the server data format will have been changed by the upgrade.
-
-There are pages that describe specific versions below; each of those pages will give details on the main changes from the previous version as well as details on platform compatibility and upgrade details.
-
- * [0.11](011) - the current stable released version of Box Backup
- * [0.10](010)
- * [0.07](007)
- * [0.06](006)
- * [0.05](005)
+Generally speaking, the data held by your backup server should be preserved when upgrading the server. Note that even though the data might be preserved when moving up in version (eg from 0.09 to 0.10), the same is not generally true when _downgrading_ the server as the server data format may have been changed by the upgrade.
