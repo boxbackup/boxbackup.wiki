@@ -48,13 +48,13 @@ In order to support point 2, we will override Debian's default security level of
 
 In order to support points 2 and 4-6, we will add a new configuration option, `SSLSecurityLevel`, which can have the following values:
 
-* 0-5: as [documented in OpenSSL](https://www.openssl.org/docs/man1.1.1/man3/SSL_CTX_set_security_level.html):
+* 0-5: as [documented in OpenSSL](https://www.openssl.org/docs/man1.1.1/man3/SSL_CTX_set_security_level.html). Higher levels are more restrictive (and secure) than lower levels:
   * 0: Everything is permitted. This retains compatibility with previous versions of OpenSSL.
-  * 1: Minimum of 80 bits of security. RSA, DSA and DH keys shorter than 1024 bits are prohibited, and MAC using MD5. (Not recommended, only for users who like to live dangerously, or cannot replace their certificates right now, supports point 4 above).
-  * 2: Minimum of 112 bits of security. RSA, DSA and DH keys shorter than 2048 bits are prohibited. (Same as Debian's current system-wide default, supports points 1 and 5 above);
-  * 3: Minimum of 128 bits of security. RSA, DSA and DH keys shorter than 3072 bits are prohibited.
-  * 4: Minimum of 192 bits of security. RSA, DSA and DH keys shorter than 7680 bits are prohibited, and MAC using SHA1.
-  * 5: Minimum of 256 bits of security. RSA, DSA and DH keys shorter than 15360 bits are prohibited.
+  * 1: Minimum of 80 bits of security. RSA, DSA and DH keys shorter than 1024 bits are prohibited, and MAC using MD5 [and SHA1](https://github.com/baentsch/openssl/commit/1e41dadfa7b9f792ed0f4714a3d3d36f070cf30e). (Not recommended, only for users who like to live dangerously, or cannot replace their certificates right now, supports point 4 above).
+  * 2: Minimum of 112 bits of security. RSA, DSA and DH keys shorter than 2048 bits are also prohibited. (Same as Debian's current system-wide default, supports points 1 and 5 above);
+  * 3: Minimum of 128 bits of security. RSA, DSA and DH keys shorter than 3072 bits are also prohibited.
+  * 4: Minimum of 192 bits of security. RSA, DSA and DH keys shorter than 7680 bits are also prohibited.
+  * 5: Minimum of 256 bits of security. RSA, DSA and DH keys shorter than 15360 bits are also prohibited.
 * -1: Use the system-wide default security level, which may be 1, 2 or even higher (supports point 6 above).
 
 To actually increase your security to the level required by Debian 10 Buster, you must:
