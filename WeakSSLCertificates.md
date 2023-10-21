@@ -2,9 +2,9 @@
 
 ## Certificates in Box Backup
 
-Certificates ensure the security of the Box Backup server (bbstored) against malicious clients connecting, which could damage existing backups, prevent new backups from occurring, and waste CPU time and disk space on the server. Certificates and their keys are not used to encrypt client data at rest.
+Certificates ensure the security of the Box Backup server (bbstored) against malicious clients connecting, which could damage or delete existing backups, prevent new backups from occurring, and waste CPU time and disk space on the server. Certificates and their keys are not used to encrypt client data at rest.
 
-They also allow the client (bbackupd) to verify that it is connecting to the correct server, not an imposter, who could not decrypt the encrypted data, but could substitute bad data instead, or delete existing backups.
+They also allow the client (bbackupd) to verify that it is connecting to the correct server, not an imposter, who could not decrypt the encrypted data, but could substitute bad data on restore, or prevent new backups from occurring.
 
 Box Backup uses X.509 certificates, which are generated on the server and clients. They are signed by a Certificate Authority (CA), usually a private (free) one created by the included scripts, which should be kept on a separate machine to all servers and clients, strongly protected from the Internet, and with an encrypted disk.
 
