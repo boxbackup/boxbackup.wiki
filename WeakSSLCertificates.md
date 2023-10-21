@@ -42,7 +42,7 @@ We have therefore decided to:
 4. Allow them to disable this warning if required (not recommended);
 5. Make it easy for users to do the right thing: replace their certificates with safer ones, and require safer certificates;
 6. Provide the option to not override the system-wide security level (which may be higher than 2 in future).
-7. Eventually change the default security level from -1 to 2 (probably around May 2020).
+7. Eventually change the default security level from -1 to 2 (probably around December 2023).
 
 In order to support point 2, we will override Debian's default security level of 2 for now, reducing it to level 1  (which is compatible with old certificates), but with a warning that users should increase their security level (point 3), which will eventually become mandatory (e.g. after about a year).
 
