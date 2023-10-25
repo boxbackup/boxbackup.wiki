@@ -50,7 +50,7 @@ In order to support points 2 and 4-6, we will add a new configuration option, `S
 
 * 0-5: as [documented in OpenSSL](https://www.openssl.org/docs/man1.1.1/man3/SSL_CTX_set_security_level.html). Higher levels are more restrictive (and secure) than lower levels:
   * 0: Everything is permitted. This retains compatibility with previous versions of OpenSSL.
-  * 1: Minimum of 80 bits of security. RSA, DSA and DH keys shorter than 1024 bits are prohibited, and MAC using MD5 [and SHA1](https://github.com/baentsch/openssl/commit/1e41dadfa7b9f792ed0f4714a3d3d36f070cf30e). Not recommended.
+  * 1: Minimum of 80 bits of security. RSA, DSA and DH keys shorter than 1024 bits are prohibited, and MAC using MD5 [and SHA1 (since OpenSSL 3.0)](https://github.com/openssl/openssl/commit/b744f915ca8bb37631909728dd2529289bda8438). Not recommended.
   * 2: Minimum of 112 bits of security. RSA, DSA and DH keys shorter than 2048 bits are also prohibited. (Same as Debian's current system-wide default, supports points 1 and 5 above). Not recommended.
   * 3: Minimum of 128 bits of security. RSA, DSA and DH keys shorter than 3072 bits are also prohibited.
   * 4: Minimum of 192 bits of security. RSA, DSA and DH keys shorter than 7680 bits are also prohibited.
